@@ -164,9 +164,9 @@ footer .w{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wra
 const API='https://script.google.com/macros/s/AKfycbwTgVFerbsJsKEReUH9Nm9PCjuEZUhVhij0lqR3jfrAgsOi1bBQviR2kig5DjPrpCc/exec';
 /* Lista de reserva, usada só se a planilha não responder. A lista oficial fica na aba Turmas. */
 let E=[
- {nome:'CMT',turmas:[...'1234567'].map(n=>({serie:'1ª série',turma:'10'+n,codigo:'CMT-10'+n})).concat([...'1234567'].map(n=>({serie:'3ª série',turma:'30'+n,codigo:'CMT-30'+n})))},
- {nome:'CEM 01 RF I vespertino',turmas:[...'JKL'].map(l=>({serie:'1ª série',turma:'1ª série '+l,codigo:'CEM01V-1'+l}))},
- {nome:'CEM 01 RF I noturno',turmas:[...'ABC'].map(l=>({serie:'3ª série',turma:'3ª série '+l,codigo:'CEM01N-3'+l}))}];
+ {nome:'CMT',turmas:[...'1234567'].map(n=>({serie:'1ª série',turma:'10'+n,codigo:'CMT-10'+n})).concat([...'12345'].map(n=>({serie:'3ª série',turma:'30'+n,codigo:'CMT-30'+n})))},
+ {nome:'CEM 01 RF I vespertino',turmas:[...'QR'].map(l=>({serie:'1ª série',turma:'1ª série '+l,codigo:'CEM01V-1'+l})).concat([...'QROP'].map(l=>({serie:'PAC · resolução de problemas',turma:'PAC 1'+l,codigo:'CEM01V-PAC-1'+l})))},
+ {nome:'CEM 01 RF I noturno',turmas:[{serie:'1ª série',turma:'1ª série A',codigo:'CEM01N-1A'}].concat([...'AB'].map(l=>({serie:'2ª série',turma:'2ª série '+l,codigo:'CEM01N-2'+l})),[...'ABC'].map(l=>({serie:'PAC · resolução de problemas',turma:'PAC 3'+l,codigo:'CEM01N-PAC-3'+l})))}];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=s=>String(s).normalize('NFD').replace(/[^\w -]/g,'').trim().replace(/\s+/g,'-').toLowerCase();
