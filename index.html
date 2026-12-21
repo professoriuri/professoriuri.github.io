@@ -170,7 +170,7 @@ footer .w{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wra
   </div>
   <div class="panel acesso" id="acesso" hidden><h3>Área do aluno</h3>
     <div id="ac-login">
-      <p class="small">Veja as suas notas e as suas provas corrigidas. Entre com o seu número da chamada e a sua senha. No primeiro acesso, a senha é a sua matrícula.</p>
+      <p class="small">Veja as suas notas e as suas provas corrigidas. Entre com o seu número da chamada e a sua senha. No primeiro acesso, a senha é a sua matrícula; em seguida você cria a sua senha e faz o seu cadastro.</p>
       <form id="f-entrar"><label for="e-n">Número da chamada</label><input id="e-n" type="number" min="1" inputmode="numeric" required>
         <label for="e-s">Senha (no primeiro acesso, a matrícula)</label><input id="e-s" type="password" autocomplete="current-password" required>
         <p class="err" id="e-err" role="alert"></p><button class="btn">Entrar</button></form>
@@ -190,12 +190,17 @@ footer .w{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wra
 </section></div>
 <div class="view" id="v-aluno"><nav class="crumb" id="cr-aluno"></nav><section>
   <h2 id="al-nome"></h2><p class="lead" id="al-sub"></p>
-  <div class="panel acesso" id="al-prim" hidden><h3>Crie a sua senha</h3>
-    <p class="small">Este é o seu primeiro acesso. Troque a matrícula por uma senha só sua, com pelo menos 6 caracteres.</p>
+  <div class="panel acesso" id="al-prim" hidden><h3>Primeiro acesso: senha e cadastro</h3>
+    <p class="small">Troque a matrícula por uma senha só sua, com pelo menos 6 caracteres, e faça o seu cadastro.</p>
     <form id="f-prim"><label for="p-a">Matrícula</label><input id="p-a" type="password" inputmode="numeric" autocomplete="off" required>
       <label for="p-s1">Senha nova</label><input id="p-s1" type="password" autocomplete="new-password" required>
       <label for="p-s2">Repita a senha nova</label><input id="p-s2" type="password" autocomplete="new-password" required>
-      <p class="err" id="p-err" role="alert"></p><button class="btn">Salvar senha</button></form></div>
+      <h4 class="agh" style="margin-top:14px">Seu cadastro</h4>
+      <p class="small">Os campos abaixo são opcionais. O e-mail serve para você recuperar a senha sozinho. Esses dados ficam só com o professor e não aparecem no portal. Você pode mudá-los depois em "Meu cadastro".</p>
+      <label for="p-email">E-mail</label><input id="p-email" type="email" autocomplete="email">
+      <label for="p-nasc">Data de nascimento</label><input id="p-nasc" type="date">
+      <label for="p-ent">Mês e ano em que entrou na escola</label><input id="p-ent" type="month" placeholder="aaaa-mm">
+      <p class="err" id="p-err" role="alert"></p><button class="btn">Salvar senha e cadastro</button></form></div>
   <div id="al-dados" hidden>
     <div class="cols">
       <div class="panel"><h3>Minhas notas</h3><div id="al-notas"></div></div>
@@ -294,7 +299,15 @@ async function abreAluno(){const s=sessao();if(!s){location.hash='inicio';return
 $('#al-corr').addEventListener('click',ev=>{const b=ev.target.closest('[data-prova]');const s=sessao();if(b&&s)abrirArquivo(()=>post({acao:'arquivoAluno',token:s.token,i:b.dataset.prova}))});
 $('#f-prim').addEventListener('submit',async ev=>{ev.preventDefault();$('#p-err').textContent='';const s=sessao();
  if($('#p-s1').value!==$('#p-s2').value)return $('#p-err').textContent='As duas senhas não são iguais.';
- try{await post({acao:'trocarSenha',token:s.token,atual:$('#p-a').value,nova:$('#p-s1').value});$('#p-a').value=$('#p-s1').value=$('#p-s2').value='';abreAluno()}catch(e){$('#p-err').textContent=e.message}});
+ const cad={email:$('#p-email').value.trim(),nasc:$('#p-nasc').value,entrada:$('#p-ent').value};
+ if(cad.email&&!/^[a-z0-9][a-z0-9._%+-]*@[a-z0-9.-]+\.[a-z]{2,}$/i.test(cad.email))return $('#p-err').textContent='E-mail inválido.';
+ if(cad.entrada&&!/^\d{4}-\d{2}$/.test(cad.entrada))return $('#p-err').textContent='Escreva o mês de entrada como aaaa-mm (ex.: 2026-02).';
+ const b=ev.submitter||$('#f-prim button');b.disabled=true;
+ try{await post({acao:'trocarSenha',token:s.token,atual:$('#p-a').value,nova:$('#p-s1').value})}catch(e){$('#p-err').textContent=e.message;b.disabled=false;return}
+ $('#p-a').value=$('#p-s1').value=$('#p-s2').value='';let falhaCad='';
+ if(cad.email||cad.nasc||cad.entrada){try{await post(Object.assign({acao:'salvarCadastro',token:s.token},cad))}catch(e){falhaCad=e.message}}
+ ['#p-email','#p-nasc','#p-ent'].forEach(x=>$(x).value='');b.disabled=false;
+ await abreAluno();if(falhaCad)$('#c-err').textContent='A senha foi criada, mas o cadastro não foi salvo: '+falhaCad;else if(cad.email||cad.nasc||cad.entrada)$('#c-ok').textContent='Senha criada e cadastro salvo.'});
 $('#f-troca').addEventListener('submit',async ev=>{ev.preventDefault();$('#t-err').textContent=$('#t-ok').textContent='';const s=sessao();
  if($('#t-s1').value!==$('#t-s2').value)return $('#t-err').textContent='As duas senhas não são iguais.';
  try{await post({acao:'trocarSenha',token:s.token,atual:$('#t-a').value,nova:$('#t-s1').value});['#t-a','#t-s1','#t-s2'].forEach(x=>$(x).value='');$('#t-ok').textContent='Senha trocada.'}catch(e){$('#t-err').textContent=e.message}});
